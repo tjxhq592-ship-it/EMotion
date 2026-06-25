@@ -1,8 +1,8 @@
-# AvatarMotion - Claude Code プロジェクト憲章
+# EMotion - Claude Code プロジェクト憲章
 
 ## プロジェクト概要
 
-AvatarMotion は、Webカメラから取得した人物の動作をリアルタイムでVRMアバターへ反映するWindows向けアプリケーションである。
+EMotion は、Webカメラから取得した人物の動作をリアルタイムでVRMアバターへ反映するWindows向けアプリケーションである。
 
 最終目標は以下を実現すること。
 
@@ -41,6 +41,14 @@ Webカメラから取得した顔の向きをVRMアバターの頭部へ反映�
 * 全身認識
 * 音声処理
 * AI生成
+
+## 環境バージョン
+
+Unity: 6000.0.____f1 （※実際に使用するLTSバージョンに置換）
+
+## 現在のアクティブTask
+
+Task01: Unityプロジェクト作成（Docs/Tasks/02.Task01 Unityプロジェクト作成.md）
 
 ---
 
@@ -180,9 +188,9 @@ YAGNI原則を遵守する。
 
 作業前に以下を確認すること。
 
-* README.md
-* Docs/07_Development_Rules
-* Docs/11_Definition_of_Done
+* README.md（ルートの `README.md` と `Docs/README.md` の両方）
+* Docs/Tasks/07.開発ルール.md
+* Docs/Tasks/11.Definition of Done.md
 * 対象Taskドキュメント
 
 ドキュメントはコードと同じ重要度で管理する。
@@ -201,6 +209,8 @@ YAGNI原則を遵守する。
 * 配布方式変更
 
 重要判断は必ず記録する。
+
+ADRはリポジトリ直下 `/ADR/` に保存する（正本）。Obsidianへの転記は任意。
 
 ---
 

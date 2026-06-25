@@ -1,8 +1,8 @@
-# AvatarMotion
+# EMotion
 
 ## Overview
 
-AvatarMotionは、Webカメラから取得した人物の動作をリアルタイムでVRMアバターへ反映するWindows向けアプリケーションです。
+EMotionは、Webカメラから取得した人物の動作をリアルタイムでVRMアバターへ反映するWindows向けアプリケーションです。
 
 最終的には以下を実現することを目標とします。
 
@@ -201,7 +201,7 @@ Planned
 # Repository Structure
 
 ```text
-AvatarMotion/
+EMotion/
 
 ├─ CLAUDE.md
 ├─ README.md
@@ -223,15 +223,15 @@ AvatarMotion/
 
 重要ドキュメント
 
-| File                                  | Description       |
-| ------------------------------------- | ----------------- |
-| CLAUDE.md                             | Claude Code向け開発憲章 |
-| 00.AvatarMotion.docx                  | プロジェクト概要          |
-| 01.Phase0.5 要件定義.docx                 | Phase0.5要件        |
-| 07.開発ルール.docx                         | 開発ルール             |
-| 09.Obsidian ナレッジ管理ルール.docx            | ナレッジ運用            |
-| 10.Architecture Decision Records.docx | ADR運用             |
-| 11.Definition of Done.docx            | 完了条件              |
+| File                                            | Description       |
+| ----------------------------------------------- | ----------------- |
+| CLAUDE.md                                       | Claude Code向け開発憲章 |
+| Docs/Overview/00.EMotion.md                     | プロジェクト概要          |
+| Docs/Requirements/01.Phase0.5 要件定義.md           | Phase0.5要件        |
+| Docs/Tasks/07.開発ルール.md                          | 開発ルール             |
+| Docs/09.Obsidian ナレッジ管理ルール.md                   | ナレッジ運用            |
+| Docs/Tasks/10.Architecture Decision Records.md  | ADR運用             |
+| Docs/Tasks/11.Definition of Done.md             | 完了条件              |
 
 ---
 
