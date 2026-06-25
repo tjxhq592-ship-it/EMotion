@@ -1,158 +1,269 @@
-# AvatarMotion - Claude Code Project Instructions
+# AvatarMotion - Claude Code プロジェクト憲章
 
-## Project Goal
+## プロジェクト概要
 
-Build a Windows application that tracks human motion from a webcam and drives a VRM avatar in real time.
+AvatarMotion は、Webカメラから取得した人物の動作をリアルタイムでVRMアバターへ反映するWindows向けアプリケーションである。
 
-Target platform:
+最終目標は以下を実現すること。
 
-* Windows 11
-* Microsoft Store
-
-Primary technology stack:
-
-* Unity 6 LTS
-* C#
-* UniVRM
-* MediaPipe
+* VRMアバターのリアルタイム操作
+* OBS連携
+* Zoom/Teams連携
+* アバター作成機能
+* 写真からアバター生成
+* AIによる性別変換アバター
+* Microsoft Storeでの販売
 
 ---
 
-# Development Philosophy
+# 現在の開発フェーズ
 
-Prioritize working software over excessive architecture.
+Phase0.5
 
-Build the project incrementally through phases.
+目的
 
-Avoid implementing future features unless explicitly requested.
+Webカメラから取得した顔の向きをVRMアバターの頭部へ反映する。
 
-Follow MVP-first development.
+成功条件
 
----
+* 顔を左右に向ける
 
-# Mandatory Rules
+* VRMアバターが追従する
 
-## Do Not
+* 顔を上下に向ける
 
-* Add features outside the current task
-* Refactor unrelated code
-* Introduce new libraries without approval
-* Change architecture without explanation
-* Ignore documentation updates
+* VRMアバターが追従する
 
----
+対象外
 
-## Always
-
-Before implementation:
-
-1. Explain implementation approach
-2. List files to be modified
-3. Identify risks
-4. Explain assumptions
-
-After implementation:
-
-1. Provide completion report
-2. Provide Obsidian note
-3. Suggest ADR if needed
-4. List known issues
+* 表情認識
+* 手認識
+* 全身認識
+* 音声処理
+* AI生成
 
 ---
 
-# Documentation Sources
+# 言語ルール
 
-Before starting work, review:
+回答、説明、設計書、ADR、Obsidianノートは日本語で記載すること。
 
-Docs/00_project_overview.md
+ソースコードの命名規則はC#標準に従うこと。
 
-Docs/07_development_rules.md
+コメントは日本語で記載してよい。
 
-Docs/09_obsidian_knowledge_management.md
+---
 
-Docs/10_architecture_decision_records.md
+# 開発方針
 
-Docs/11_definition_of_done.md
+MVPを優先する。
+
+過剰設計を行わない。
+
+現在のTask以外の機能は実装しない。
+
+将来必要になるかもしれない機能のための実装は行わない。
+
+YAGNI原則を遵守する。
+
+---
+
+# 作業開始前の必須事項
+
+実装前に必ず以下を提示すること。
+
+## 実装方針
+
+何をどのように実装するか説明する。
+
+## 変更対象ファイル
+
+追加・修正対象ファイル一覧を提示する。
+
+## ディレクトリ変更
+
+新規フォルダやファイル追加内容を提示する。
+
+## リスク
+
+想定される問題点や懸念事項を提示する。
+
+実装開始前に上記説明を省略しないこと。
+
+---
+
+# 実装中のルール
+
+現在のTask範囲のみ実装すること。
+
+禁止事項
+
+* Task外機能の追加
+* 関係ないコードの修正
+* 勝手なリファクタリング
+* 勝手なライブラリ追加
+* 勝手なアーキテクチャ変更
+
+改善案がある場合
+
+* 内容を説明する
+* メリットとデメリットを示す
+* 承認を待つ
+
+承認なしで実施しないこと。
+
+---
+
+# 実装後の必須報告
+
+以下を必ず出力すること。
+
+## Completion Report
+
+記載内容
+
+* 実装概要
+* 変更ファイル
+* 動作確認内容
+* 既知課題
+
+---
+
+## Obsidian Note
+
+以下形式で出力すること。
+
+### What
+
+何を実装したか
+
+### Why
+
+なぜその実装にしたか
+
+### Problems
+
+発生した問題
+
+### Lessons Learned
+
+学んだこと
+
+### Next Step
+
+次に行うべき作業
+
+---
+
+## ADR候補
+
+重要な技術判断が発生した場合はADR候補を提示すること。
 
 ---
 
 # Definition of Done
 
-A task is complete only if:
+以下を全て満たした場合のみTask完了とする。
 
-* Requirements are satisfied
-* Build succeeds
-* Runtime verification completed
-* No Console errors
-* Documentation updated
-* Obsidian note created
+* 要件達成
+* ビルド成功
+* 実行確認完了
+* Console Errorなし
+* ドキュメント更新
+* ナレッジ更新
 
----
-
-# Obsidian Requirements
-
-Every completed task must include:
-
-## What
-
-What was implemented
-
-## Why
-
-Why it was implemented
-
-## Problems
-
-Issues encountered
-
-## Lessons Learned
-
-Knowledge gained
-
-## Next Step
-
-Recommended next action
+未達項目がある場合は完了扱いにしないこと。
 
 ---
 
-# ADR Requirements
+# ドキュメント運用
 
-Create ADR candidates when:
+作業前に以下を確認すること。
 
-* New library is added
-* Architecture changes
-* External service introduced
-* Data storage changes
-* AI model selection changes
+* README.md
+* Docs/07_Development_Rules
+* Docs/11_Definition_of_Done
+* 対象Taskドキュメント
 
----
-
-# Current Phase
-
-Phase0.5
-
-Goal:
-
-Webcam face tracking drives VRM head rotation.
-
-Only implement the current task.
-
-Do not work ahead.
+ドキュメントはコードと同じ重要度で管理する。
 
 ---
 
-# Output Format
+# ADR運用
 
-Implementation Plan
+以下の場合はADR作成候補を提示すること。
 
-Files Modified
+* 新規ライブラリ導入
+* アーキテクチャ変更
+* 外部サービス導入
+* データ保存方式変更
+* AIモデル採用
+* 配布方式変更
 
-Completion Report
+重要判断は必ず記録する。
 
-Obsidian Note
+---
 
-ADR Candidate (if applicable)
+# Obsidian運用
 
-Next Recommended Task
+以下をKnowledgeへ蓄積すること。
 
-End every task with a Definition of Done checklist.
+* 技術調査
+* 設計判断
+* 障害対応
+* 実装履歴
+* 学習内容
+
+コードだけでなく知識も成果物とみなす。
+
+---
+
+# Git運用
+
+推奨ブランチ名
+
+feature/task01-project-setup
+
+feature/task02-vrm-display
+
+feature/task03-webcam-input
+
+コミット形式
+
+[feat] 機能追加
+
+[fix] 不具合修正
+
+[docs] ドキュメント更新
+
+---
+
+# スコープ管理
+
+現在のスコープは対象Taskドキュメントで定義される。
+
+要求範囲を超える場合
+
+* 問題点を説明する
+* 選択肢を提示する
+* 承認を待つ
+
+勝手にスコープを拡大しないこと。
+
+---
+
+# 最重要ルール
+
+* MVP優先
+* Task単位実装
+* ADR運用必須
+* Obsidian更新必須
+* Definition of Done遵守
+* 不明点は実装前に確認
+* Task外作業禁止
+
+「動くコード」ではなく、
+
+「要件を満たし、記録が残り、次の開発へ引き継げる状態」
+
+を完成と定義する。
