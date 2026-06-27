@@ -30,7 +30,17 @@ python face_tracker.py
 - 終了: プレビューウィンドウで `q` キー、またはコンソールで `Ctrl+C`
 - ポート番号（既定 5005）は `face_tracker.py` の `UDP_PORT` と Unity 側 `FaceTrackingManager.port` を一致させること。
 
+## 送信データ
+
+頭部姿勢を Unity(左手系)用クォータニオンに変換し、JSON で送信する:
+
+```json
+{"qx": <float>, "qy": <float>, "qz": <float>, "qw": <float>}
+```
+
+`facial_transformation_matrixes`(MediaPipe, 右手系)の回転を `q_unity = (-x, -y, z, w)`(Z軸反転)で変換している。
+
 ## 注意
 
 - カメラは本スクリプトが占有する。Unity 側の `CameraManager`（Task03）と同時にカメラを使用しないこと。
-- Yaw/Pitch/Roll の符号・基準は VRM への反映時（Task05）に補正する。
+- 左右の鏡像・軸の符号は Unity 側 `VRMHeadController` の `mirror` / `Multiplier` で調整する。

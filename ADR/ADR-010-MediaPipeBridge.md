@@ -25,9 +25,11 @@ Phase0.5 のコアである顔トラッキング（Task04）で、Webカメラ�
 ## Decision
 
 **Python + ソケットブリッジ方式** を採用する。
-- Python が Webカメラ取得 → MediaPipe FaceMesh → solvePnP で Yaw/Pitch/Roll 推定 → UDP で `127.0.0.1` の Unity へ送信。
-- Unity 側 `FaceTrackingManager.cs` が UDP を受信し角度を保持・Console 出力（Task04）、後段で VRM 頭部へ反映（Task05）。
+- Python が Webカメラ取得 → MediaPipe FaceLandmarker(Tasks API) の `facial_transformation_matrixes`(頭部姿勢4x4行列) を取得 → Unity(左手系)用の頭部回転クォータニオンへ変換 → UDP で `127.0.0.1` の Unity へ送信。
+- Unity 側 `FaceTrackingManager.cs` が UDP を受信して回転(`Quaternion`)を保持、`VRMHeadController.cs` が中立基準からの相対回転として VRM 頭部へ反映（Task05）。
 - Python スクリプトは Unity の `Assets/` 外（リポジトリ直下 `Tools/FaceTracking/`）に置く。
+
+> 当初は solvePnP + オイラー角で実装したが、顔のほぼ平面な少数点による平面PnPの解の曖昧性（反転解の交互/持続発生）でジンバル/±180ラップと相まって頭部回転が破綻したため、曖昧性の無い `facial_transformation_matrixes` + クォータニオンへ変更した（Task05での不具合対応）。座標変換は右手系→左手系のZ軸反転に相当する `q_unity = (-x, -y, z, w)`。
 
 ---
 

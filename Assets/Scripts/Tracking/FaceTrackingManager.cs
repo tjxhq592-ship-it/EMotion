@@ -8,29 +8,28 @@ using UnityEngine;
 namespace EMotion.Tracking
 {
     /// <summary>
-    /// Python側(MediaPipe)から送られる顔向き(Yaw/Pitch/Roll)をUDPで受信する責務を持つ。
-    /// 受信はバックグラウンドスレッドで行い、メインスレッドのUpdateでConsoleへ出力する。
-    /// Phase0.5 Task04の範囲。VRMへの反映はTask05(VRMHeadController)で行う。
+    /// Python側(MediaPipe)から送られる頭部回転クォータニオンをUDPで受信する責務を持つ。
+    /// 受信はバックグラウンドスレッドで行い、メインスレッドのUpdateで公開値を確定する。
+    /// 反映はTask05(VRMHeadController)で行う。
     /// </summary>
     public class FaceTrackingManager : MonoBehaviour
     {
-        // Python側の送信JSON {"yaw":..,"pitch":..,"roll":..} に対応する受信用構造体。
+        // Python側の送信JSON {"qx":..,"qy":..,"qz":..,"qw":..} に対応する受信用構造体。
         [Serializable]
-        private struct HeadPose
+        private struct QuatMessage
         {
-            public float yaw;
-            public float pitch;
-            public float roll;
+            public float qx;
+            public float qy;
+            public float qz;
+            public float qw;
         }
 
         [Header("UDP受信設定")]
         [Tooltip("Python側(face_tracker.py)の UDP_PORT と一致させるポート番号")]
         [SerializeField] private int port = 5005;
 
-        // 受信した最新の顔向き。Task05(VRMHeadController)から参照できるよう公開する。
-        public float Yaw { get; private set; }
-        public float Pitch { get; private set; }
-        public float Roll { get; private set; }
+        // 受信した最新の頭部回転(Unity空間)。Task05(VRMHeadController)から参照する。
+        public Quaternion Rotation { get; private set; } = Quaternion.identity;
         public bool HasData { get; private set; }
 
         private UdpClient _udpClient;
@@ -38,8 +37,8 @@ namespace EMotion.Tracking
         private volatile bool _isRunning;
 
         private readonly object _lock = new object();
-        private HeadPose _latestPose;
-        private bool _poseUpdated;
+        private Quaternion _pendingRotation = Quaternion.identity;
+        private bool _hasPending;
 
         private void Start()
         {
@@ -68,7 +67,7 @@ namespace EMotion.Tracking
         }
 
         /// <summary>
-        /// 別スレッドでUDPパケットを受信し続け、最新の顔向きを保持する。
+        /// 別スレッドでUDPパケットを受信し続け、最新の回転を保持する。
         /// </summary>
         private void ReceiveLoop()
         {
@@ -79,12 +78,15 @@ namespace EMotion.Tracking
                 {
                     byte[] data = _udpClient.Receive(ref remoteEndPoint);
                     string json = Encoding.UTF8.GetString(data);
-                    HeadPose pose = JsonUtility.FromJson<HeadPose>(json);
+                    QuatMessage msg = JsonUtility.FromJson<QuatMessage>(json);
+
+                    var rotation = new Quaternion(msg.qx, msg.qy, msg.qz, msg.qw);
+                    rotation.Normalize();
 
                     lock (_lock)
                     {
-                        _latestPose = pose;
-                        _poseUpdated = true;
+                        _pendingRotation = rotation;
+                        _hasPending = true;
                     }
                 }
                 catch (SocketException)
@@ -101,26 +103,17 @@ namespace EMotion.Tracking
 
         private void Update()
         {
-            HeadPose pose;
-            bool updated;
             lock (_lock)
             {
-                pose = _latestPose;
-                updated = _poseUpdated;
-                _poseUpdated = false;
+                if (!_hasPending)
+                {
+                    return;
+                }
+
+                Rotation = _pendingRotation;
+                _hasPending = false;
+                HasData = true;
             }
-
-            if (!updated)
-            {
-                return;
-            }
-
-            Yaw = pose.yaw;
-            Pitch = pose.pitch;
-            Roll = pose.roll;
-            HasData = true;
-
-            Debug.Log($"[FaceTracking] Yaw: {Yaw:F1}  Pitch: {Pitch:F1}  Roll: {Roll:F1}");
         }
 
         private void OnDestroy()
