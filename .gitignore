@@ -52,3 +52,12 @@ desktop.ini
 .env.*
 secrets.json
 *.key
+
+# ===== Python (Tools/FaceTracking) =====
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# MediaPipe モデル（READMEの手順で取得・再生成可能なため非追跡）
+*.task

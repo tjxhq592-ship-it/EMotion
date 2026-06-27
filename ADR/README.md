@@ -13,5 +13,6 @@
 | ADR-007 | GitHubリポジトリ運用 | Proposed |
 | ADR-008 | Obsidianナレッジ管理採用 | Proposed |
 | ADR-009 | レンダーパイプライン（Built-in RP）採用 | Accepted |
+| ADR-010 | MediaPipe連携方式（Python + ソケットブリッジ）採用 | Accepted |
 
 新規ADRは `_template.md` を複製して作成する。

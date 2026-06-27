@@ -1,0 +1,3 @@
+# EMotion 顔トラッキング (Phase0.5 / ADR-010)
+# opencv-contrib-python, numpy は mediapipe の依存として併せて導入される。
+mediapipe==0.10.35
