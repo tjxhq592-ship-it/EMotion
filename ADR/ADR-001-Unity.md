@@ -11,6 +11,8 @@ Webカメラ→VRMアバターのリアルタイム3D描画が必要。3D描画�
 
 ## Decision
 Unity 6 LTS を開発基盤として採用する。言語は C#。
+採用バージョンは **Unity 6.3 LTS（6000.3 系）** とする（推奨パッチ 6000.3.18f1）。
+当初プレースホルダだった 6.0 LTS（6000.0 系）は採用しない。理由はサポート終了が 2026年10月と近く、Microsoft Store 配布を目標とする本プロジェクトでは延命面で不利なため。6.3 LTS はサポートが 2027年12月まで。
 
 ## Alternatives Considered
 ### Unreal Engine
@@ -30,3 +32,5 @@ Unity 6 LTS を開発基盤として採用する。言語は C#。
 
 ## References
 - Unity 6 LTS ドキュメント
+- Unity 6 Releases & Support: https://unity.com/releases/unity-6/support
+- Unity 6.3 LTS is Now Available: https://unity.com/blog/unity-6-3-lts-is-now-available
