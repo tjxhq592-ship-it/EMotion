@@ -156,6 +156,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 296344f3670b7254eb92bfdbed64027f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EMotion.Avatar.VRMExpressionController
+  mirrorBlink: 1
+  blinkTuning:
+    gain: 1.2
+    threshold: 0.1
+    smoothingHz: 0
+  mouthTuning:
+    gain: 1.2
+    threshold: 0.1
+    smoothingHz: 12
+  emotionTuning:
+    gain: 1.3
+    threshold: 0.12
+    smoothingHz: 6
+--- !u!114 &256902501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256902494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ec911fb80159d044a43820a494f1dd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EMotion.Tracking.PoseTrackingManager
+  port: 5007
+  logReceived: 1
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -536,6 +563,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 256902500}
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 256902501}
   m_SourcePrefab: {fileID: -3956505258223990651, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
 --- !u!1 &1970310406
 GameObject:
