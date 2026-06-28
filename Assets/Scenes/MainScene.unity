@@ -182,7 +182,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EMotion.Tracking.PoseTrackingManager
   port: 5007
-  logReceived: 1
+  logReceived: 0
+--- !u!114 &256902502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256902494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cb47b9c6668a364180a71cc7eb7c453, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EMotion.Avatar.UpperBodyController
+  rollMultiplier: 1
+  spineRollShare: 0.5
+  chestRollShare: 0.5
+  maxRollDegrees: 40
+  shrugMultiplier: 300
+  maxShrugDegrees: 25
+  hipVisibilityThreshold: 0.5
+  maxDegreesPerSecond: 360
+  smoothingHz: 10
+  mirror: 1
+  recalibrateNow: 1
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -566,6 +589,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 256902501}
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 256902502}
   m_SourcePrefab: {fileID: -3956505258223990651, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
 --- !u!1 &1970310406
 GameObject:
