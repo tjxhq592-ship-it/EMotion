@@ -1,14 +1,16 @@
 """
-EMotion 顔トラッキング送信スクリプト (Phase1 Task06 / ADR-010, ADR-011)
+EMotion トラッキング送信スクリプト (Phase1.5 Task11 / ADR-010, ADR-011, ADR-013)
 
 Webカメラ映像から MediaPipe FaceLandmarker(Tasks API) の
 facial_transformation_matrixes(頭部姿勢の4x4行列) を取得し、
 Unity(左手系)用の頭部回転クォータニオンへ変換して UDP で送信する。
 さらに Phase1(Task06)で face_blendshapes(52種の表情スコア)を取得する。
+Phase1.5(Task11)で PoseLandmarker により上半身ランドマーク(肩・腰)も取得する。
 
-頭部回転と表情は独立させ、別ポートへ別パケットで送信する。
+頭部回転・表情・上半身は独立させ、別ポートへ別パケットで送信する。
   - 頭部回転 -> UDP_PORT(既定5005, Unity FaceTrackingManager)
   - 表情     -> UDP_PORT_EXPRESSION(既定5006, Unity ExpressionTrackingManager)
+  - 上半身   -> UDP_PORT_POSE(既定5007, Unity PoseTrackingManager)
 
 solvePnP を用いない理由:
   顔のほぼ平面な少数点による solvePnP は解の曖昧性(反転解)があり、
@@ -18,9 +20,9 @@ solvePnP を用いない理由:
 実行:   python face_tracker.py
 終了:   プレビューウィンドウで q キー、またはコンソールで Ctrl+C
 
-送信先ポートは Unity 側 FaceTrackingManager.port / ExpressionTrackingManager.port と
-それぞれ一致させること。
-モデル face_landmarker.task は本スクリプトと同じフォルダに配置する(README参照)。
+送信先ポートは Unity 側の各 Manager.port とそれぞれ一致させること。
+モデル face_landmarker.task / pose_landmarker_lite.task は本スクリプトと
+同じフォルダに配置する(README参照)。
 """
 
 import json
@@ -37,9 +39,19 @@ from mediapipe.tasks.python import BaseOptions, vision
 UDP_IP = "127.0.0.1"
 UDP_PORT = 5005             # 頭部回転: Unity 側 FaceTrackingManager.port と一致させる
 UDP_PORT_EXPRESSION = 5006  # 表情: Unity 側 ExpressionTrackingManager.port と一致させる
+UDP_PORT_POSE = 5007        # 上半身: Unity 側 PoseTrackingManager.port と一致させる
 CAMERA_INDEX = 0         # 既定カメラ
 SHOW_PREVIEW = True      # 動作確認用のプレビュー表示
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "face_landmarker.task")
+POSE_MODEL_PATH = os.path.join(os.path.dirname(__file__), "pose_landmarker_lite.task")
+
+# Pose の上半身ランドマークindex(MediaPipe Pose 33点)。肩・腰のみ使用する。
+POSE_INDICES = {
+    "leftShoulder": 11,
+    "rightShoulder": 12,
+    "leftHip": 23,
+    "rightHip": 24,
+}
 
 
 def rotation_matrix_to_quaternion(rotation):
@@ -119,6 +131,38 @@ def blendshapes_to_dict(blendshapes):
     return {c.category_name: round(float(c.score), 4) for c in blendshapes}
 
 
+def create_pose_landmarker():
+    """PoseLandmarker を VIDEO モードで生成する(上半身ランドマーク取得用)。"""
+    if not os.path.exists(POSE_MODEL_PATH):
+        raise FileNotFoundError(
+            f"モデルが見つかりません: {POSE_MODEL_PATH}\nREADME に従い pose_landmarker_lite.task を配置してください。"
+        )
+    options = vision.PoseLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=POSE_MODEL_PATH),
+        running_mode=vision.RunningMode.VIDEO,
+        num_poses=1,
+    )
+    return vision.PoseLandmarker.create_from_options(options)
+
+
+def pose_landmarks_to_dict(landmarks):
+    """
+    PoseLandmarker の pose_landmarks(1人分, 正規化座標)から
+    肩・腰のみを {名前: {x,y,z,v}} の辞書へ変換する。
+    x,y は[0,1]の画像内正規化、z は相対深度、v は可視性。
+    """
+    out = {}
+    for name, i in POSE_INDICES.items():
+        lm = landmarks[i]
+        out[name] = {
+            "x": round(float(lm.x), 4),
+            "y": round(float(lm.y), 4),
+            "z": round(float(lm.z), 4),
+            "v": round(float(lm.visibility), 3),
+        }
+    return out
+
+
 def main():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     cap = cv2.VideoCapture(CAMERA_INDEX)
@@ -127,9 +171,13 @@ def main():
         return
 
     landmarker = create_landmarker()
+    pose_landmarker = create_pose_landmarker()
     start_time = time.monotonic()
 
-    print(f"顔トラッキング開始 -> UDP {UDP_IP}:{UDP_PORT} (q または Ctrl+C で終了)")
+    print(
+        f"トラッキング開始 -> 頭部 {UDP_IP}:{UDP_PORT} / 表情 :{UDP_PORT_EXPRESSION} / 上半身 :{UDP_PORT_POSE} "
+        f"(q または Ctrl+C で終了)"
+    )
     try:
         while True:
             ok, frame = cap.read()
@@ -163,6 +211,15 @@ def main():
                     f"smile(L/R)={bs.get('mouthSmileLeft', 0.0):.2f}/{bs.get('mouthSmileRight', 0.0):.2f}"
                 )
 
+            # Task11: 上半身 -> 5007。顔とは独立に検出・送信する。
+            pose_result = pose_landmarker.detect_for_video(mp_image, timestamp_ms)
+            pose_lms = pose_result.pose_landmarks
+            if pose_lms:
+                pose = pose_landmarks_to_dict(pose_lms[0])
+                sock.sendto(json.dumps(pose).encode("utf-8"), (UDP_IP, UDP_PORT_POSE))
+                ls, rs = pose["leftShoulder"], pose["rightShoulder"]
+                print(f"  shoulder L(y={ls['y']:.2f}) R(y={rs['y']:.2f}) tilt={ls['y'] - rs['y']:+.2f}")
+
             if SHOW_PREVIEW:
                 cv2.imshow("EMotion FaceTracking", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
@@ -171,10 +228,11 @@ def main():
         pass
     finally:
         landmarker.close()
+        pose_landmarker.close()
         cap.release()
         cv2.destroyAllWindows()
         sock.close()
-        print("顔トラッキング終了")
+        print("トラッキング終了")
 
 
 if __name__ == "__main__":

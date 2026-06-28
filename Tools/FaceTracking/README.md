@@ -1,9 +1,10 @@
 # FaceTracking (Python ブリッジ)
 
-顔トラッキング送信スクリプト。MediaPipe で顔向き（頭部回転）と表情（blendshapes）を推定し、UDP で Unity へ送信する。方式の背景は [ADR-010](../../ADR/ADR-010-MediaPipeBridge.md)（連携方式）/ [ADR-011](../../ADR/ADR-011-FaceExpression.md)（表情）を参照。
+トラッキング送信スクリプト。MediaPipe で顔向き（頭部回転）・表情（blendshapes）・上半身（肩/腰ランドマーク）を推定し、UDP で Unity へ送信する。方式の背景は [ADR-010](../../ADR/ADR-010-MediaPipeBridge.md)（連携方式）/ [ADR-011](../../ADR/ADR-011-FaceExpression.md)（表情）/ [ADR-013](../../ADR/ADR-013-UpperBodyTracking.md)（上半身）を参照。
 
 - Phase0.5 Task04/05: 頭部回転（クォータニオン）を `FaceTrackingManager` へ送信
-- Phase1 Task06: 表情スコア（52種 blendshapes）を同一メッセージに付加送信
+- Phase1 Task06: 表情スコア（52種 blendshapes）を `ExpressionTrackingManager` へ送信
+- Phase1.5 Task11: 上半身ランドマーク（肩/腰）を `PoseTrackingManager` へ送信
 
 ## セットアップ
 
@@ -13,17 +14,18 @@ pip install -r requirements.txt
 
 ### モデルファイルの取得
 
-FaceLandmarker モデル `face_landmarker.task` を本フォルダへ配置する（git管理外）。
+FaceLandmarker / PoseLandmarker モデルを本フォルダへ配置する（git管理外）。
 
 PowerShell:
 
 ```powershell
 curl.exe -L -o face_landmarker.task "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+curl.exe -L -o pose_landmarker_lite.task "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
 ```
 
 ## 実行
 
-1. Unity で MainScene を再生（`FaceTrackingManager` / `ExpressionTrackingManager` が UDP 受信を開始）
+1. Unity で MainScene を再生（各 Manager が UDP 受信を開始）
 2. 本スクリプトを起動
 
 ```bash
@@ -34,6 +36,7 @@ python face_tracker.py
 - ポート番号は `face_tracker.py` と Unity 側を一致させること。
   - 頭部回転: `UDP_PORT`（既定 5005） ↔ `FaceTrackingManager.port`
   - 表情: `UDP_PORT_EXPRESSION`（既定 5006） ↔ `ExpressionTrackingManager.port`
+  - 上半身: `UDP_PORT_POSE`（既定 5007） ↔ `PoseTrackingManager.port`
 
 ## 送信データ
 
@@ -51,9 +54,21 @@ python face_tracker.py
 { "jawOpen": <float>, "eyeBlinkLeft": <float>, "mouthSmileLeft": <float>, ... }
 ```
 
+上半身 → `5007`（`PoseTrackingManager`）:
+
+```json
+{
+  "leftShoulder":  {"x": <float>, "y": <float>, "z": <float>, "v": <float>},
+  "rightShoulder": {"x": <float>, "y": <float>, "z": <float>, "v": <float>},
+  "leftHip":       {"x": <float>, "y": <float>, "z": <float>, "v": <float>},
+  "rightHip":      {"x": <float>, "y": <float>, "z": <float>, "v": <float>}
+}
+```
+
 - 頭部回転: `facial_transformation_matrixes`(MediaPipe, 右手系)の回転を `q_unity = (-x, -y, z, w)`(Z軸反転)で変換。
 - 表情: FaceLandmarker の `face_blendshapes`（52種, 0.0〜1.0, ARKit系のキー名）。表情の度合いを表す連続値で、フル表情でも 1.0 ちょうどには達しない（ゲイン/しきい値で調整する）。
-- ポート分離の判断は [ADR-011](../../ADR/ADR-011-FaceExpression.md) を参照。
+- 上半身: PoseLandmarker の `pose_landmarks`（正規化座標 x,y,z と可視性 v）。肩・腰のみ送信。z は相対深度で精度が低い。
+- ポート分離の判断は [ADR-011](../../ADR/ADR-011-FaceExpression.md) / [ADR-013](../../ADR/ADR-013-UpperBodyTracking.md) を参照。
 
 ## 注意
 
