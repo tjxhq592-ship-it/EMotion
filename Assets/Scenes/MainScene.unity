@@ -144,6 +144,18 @@ MonoBehaviour:
   smoothingHz: 12
   mirror: 1
   recalibrateNow: 0
+--- !u!114 &256902500
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256902494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 296344f3670b7254eb92bfdbed64027f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EMotion.Avatar.VRMExpressionController
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -521,6 +533,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 256902499}
+    - targetCorrespondingSourceObject: {fileID: -1728013695380148634, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 256902500}
   m_SourcePrefab: {fileID: -3956505258223990651, guid: 317551caa7628aa4eb3f004a1fe7836f, type: 3}
 --- !u!1 &1970310406
 GameObject:
@@ -532,6 +547,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1970310408}
   - component: {fileID: 1970310407}
+  - component: {fileID: 1970310409}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -570,6 +586,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1970310409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1970310406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17847b1cb4c985e4ba8a68c3d7864680, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EMotion.Tracking.ExpressionTrackingManager
+  port: 5006
+  logReceived: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

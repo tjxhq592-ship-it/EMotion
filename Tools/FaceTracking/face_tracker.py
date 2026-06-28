@@ -1,9 +1,14 @@
 """
-EMotion 顔トラッキング送信スクリプト (Phase0.5 Task05 / ADR-010)
+EMotion 顔トラッキング送信スクリプト (Phase1 Task06 / ADR-010, ADR-011)
 
 Webカメラ映像から MediaPipe FaceLandmarker(Tasks API) の
 facial_transformation_matrixes(頭部姿勢の4x4行列) を取得し、
 Unity(左手系)用の頭部回転クォータニオンへ変換して UDP で送信する。
+さらに Phase1(Task06)で face_blendshapes(52種の表情スコア)を取得する。
+
+頭部回転と表情は独立させ、別ポートへ別パケットで送信する。
+  - 頭部回転 -> UDP_PORT(既定5005, Unity FaceTrackingManager)
+  - 表情     -> UDP_PORT_EXPRESSION(既定5006, Unity ExpressionTrackingManager)
 
 solvePnP を用いない理由:
   顔のほぼ平面な少数点による solvePnP は解の曖昧性(反転解)があり、
@@ -13,7 +18,8 @@ solvePnP を用いない理由:
 実行:   python face_tracker.py
 終了:   プレビューウィンドウで q キー、またはコンソールで Ctrl+C
 
-送信先ポートは Unity 側 FaceTrackingManager.port と一致させること。
+送信先ポートは Unity 側 FaceTrackingManager.port / ExpressionTrackingManager.port と
+それぞれ一致させること。
 モデル face_landmarker.task は本スクリプトと同じフォルダに配置する(README参照)。
 """
 
@@ -29,7 +35,8 @@ from mediapipe.tasks.python import BaseOptions, vision
 
 # ===== 設定 =====
 UDP_IP = "127.0.0.1"
-UDP_PORT = 5005          # Unity 側 FaceTrackingManager.port と一致させる
+UDP_PORT = 5005             # 頭部回転: Unity 側 FaceTrackingManager.port と一致させる
+UDP_PORT_EXPRESSION = 5006  # 表情: Unity 側 ExpressionTrackingManager.port と一致させる
 CAMERA_INDEX = 0         # 既定カメラ
 SHOW_PREVIEW = True      # 動作確認用のプレビュー表示
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "face_landmarker.task")
@@ -87,7 +94,7 @@ def mediapipe_matrix_to_unity_quaternion(matrix):
 
 
 def create_landmarker():
-    """FaceLandmarker を VIDEO モードで生成する(頭部姿勢行列の出力を有効化)。"""
+    """FaceLandmarker を VIDEO モードで生成する(頭部姿勢行列と表情スコアの出力を有効化)。"""
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError(
             f"モデルが見つかりません: {MODEL_PATH}\nREADME に従い face_landmarker.task を配置してください。"
@@ -97,8 +104,19 @@ def create_landmarker():
         running_mode=vision.RunningMode.VIDEO,
         num_faces=1,
         output_facial_transformation_matrixes=True,  # 必須: 無いと行列が返らない
+        output_face_blendshapes=True,  # Task06: 無いと表情スコアが返らない
     )
     return vision.FaceLandmarker.create_from_options(options)
+
+
+def blendshapes_to_dict(blendshapes):
+    """
+    FaceLandmarker の face_blendshapes(1顔分の Category リスト)を
+    {カテゴリ名: スコア(0.0〜1.0)} の辞書へ変換する。
+    キー名は MediaPipe の category_name(ARKit系, 例: jawOpen, eyeBlinkLeft)。
+    送信量削減のため小数4桁へ丸める。
+    """
+    return {c.category_name: round(float(c.score), 4) for c in blendshapes}
 
 
 def main():
@@ -125,10 +143,25 @@ def main():
             result = landmarker.detect_for_video(mp_image, timestamp_ms)
             matrices = result.facial_transformation_matrixes
             if matrices:
+                # 頭部回転 -> 5005。表情とは独立した別パケットで送る。
                 qx, qy, qz, qw = mediapipe_matrix_to_unity_quaternion(matrices[0])
-                message = json.dumps({"qx": qx, "qy": qy, "qz": qz, "qw": qw})
-                sock.sendto(message.encode("utf-8"), (UDP_IP, UDP_PORT))
-                print(f"q = ({qx:6.3f}, {qy:6.3f}, {qz:6.3f}, {qw:6.3f})")
+                head_message = json.dumps({"qx": qx, "qy": qy, "qz": qz, "qw": qw})
+                sock.sendto(head_message.encode("utf-8"), (UDP_IP, UDP_PORT))
+
+                # Task06: 表情スコア -> 5006。検出時は matrices と対になって得られる。
+                blendshapes = result.face_blendshapes
+                bs = blendshapes_to_dict(blendshapes[0]) if blendshapes else {}
+                if bs:
+                    bs_message = json.dumps(bs)
+                    sock.sendto(bs_message.encode("utf-8"), (UDP_IP, UDP_PORT_EXPRESSION))
+
+                # 主要値を確認用に出力（値がリアルタイムに変化することを確認できる）。
+                print(
+                    f"q=({qx:6.3f},{qy:6.3f},{qz:6.3f},{qw:6.3f})  "
+                    f"jawOpen={bs.get('jawOpen', 0.0):.2f}  "
+                    f"blink(L/R)={bs.get('eyeBlinkLeft', 0.0):.2f}/{bs.get('eyeBlinkRight', 0.0):.2f}  "
+                    f"smile(L/R)={bs.get('mouthSmileLeft', 0.0):.2f}/{bs.get('mouthSmileRight', 0.0):.2f}"
+                )
 
             if SHOW_PREVIEW:
                 cv2.imshow("EMotion FaceTracking", frame)
