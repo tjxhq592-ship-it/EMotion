@@ -14,5 +14,7 @@
 | ADR-008 | Obsidianナレッジ管理採用 | Proposed |
 | ADR-009 | レンダーパイプライン（Built-in RP）採用 | Accepted |
 | ADR-010 | MediaPipe連携方式（Python + ソケットブリッジ）採用 | Accepted |
+| ADR-011 | 表情トラッキング方式（FaceLandmarker blendshapes流用）採用 | Accepted |
+| ADR-012 | VRM表情マッピング方針（ARKit blendshape → VRM1.0 Expression）採用 | Accepted |
 
 新規ADRは `_template.md` を複製して作成する。
