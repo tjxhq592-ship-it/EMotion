@@ -5,7 +5,7 @@ Webカメラの動きをVRMアバターへリアルタイム反映するWindows�
 ## Status
 - Phase0.5（Face Tracking PoC）完了
 - Phase1（Facial Expression Tracking）完了
-- 次: Phase1.5（Upper Body Tracking）
+- Phase1.5（Upper Body Tracking）進行中
 - 詳細: [Docs/README.md](Docs/README.md)
 
 ## Tech Stack

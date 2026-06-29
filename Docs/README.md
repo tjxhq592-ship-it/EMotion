@@ -87,12 +87,13 @@ Completed
 
 Upper Body Tracking
 
-* 肩トラッキング
-* 腕トラッキング
+* 上半身の向き（体幹の傾き・ねじれ）
+* 肩トラッキング（すくめ）
+* 腕トラッキング（後フェーズ）
 
 Status
 
-Planned
+In Progress
 
 ---
 
@@ -240,6 +241,7 @@ EMotion/
 | Docs/Overview/00.EMotion.md                     | プロジェクト概要          |
 | Docs/Requirements/01.Phase0.5 要件定義.md           | Phase0.5要件        |
 | Docs/Requirements/02.Phase1 要件定義.md             | Phase1要件          |
+| Docs/Requirements/03.Phase1.5 要件定義.md           | Phase1.5要件        |
 | Docs/Tasks/07.開発ルール.md                          | 開発ルール             |
 | Docs/09.Obsidian ナレッジ管理ルール.md                   | ナレッジ運用            |
 | Docs/Tasks/10.Architecture Decision Records.md  | ADR運用             |
