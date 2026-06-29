@@ -33,12 +33,18 @@ namespace EMotion.Avatar
         [Tooltip("体幹roll の最大角(度)")]
         [SerializeField] private float maxRollDegrees = 40f;
 
+        [Tooltip("roll のデッドゾーン(度)。中立からこの角度未満の揺れは無視する。0で無効")]
+        [SerializeField] private float rollDeadzoneDegrees = 2f;
+
         [Header("肩すくめ(shrug) ゲイン")]
         [Tooltip("肩-腰の縦距離(正規化)の差分を肩の回転(度)へ変換する倍率。正規化距離は小さいため大きめの値になる")]
         [SerializeField] private float shrugMultiplier = 300f;
 
         [Tooltip("肩すくめの最大角(度)")]
         [SerializeField] private float maxShrugDegrees = 25f;
+
+        [Tooltip("肩すくめのデッドゾーン(度)。中立からこの角度未満の揺れは無視する。0で無効")]
+        [SerializeField] private float shrugDeadzoneDegrees = 3f;
 
         [Tooltip("腰ランドマークの可視性(v)がこの値未満のときは肩すくめを中立へ戻す(着座等で腰が画角外のとき誤動作を防ぐ)")]
         [Range(0f, 1f)]
@@ -155,6 +161,7 @@ namespace EMotion.Avatar
             // --- 横傾き(roll) ---
             // 中立からの相対。肩は可視性が高く常時有効。
             float rollRel = NormalizeAngle(rawRoll - _baseRollDegrees) * rollMultiplier;
+            rollRel = ApplyDeadzone(rollRel, rollDeadzoneDegrees);
             if (mirror)
             {
                 rollRel = -rollRel;
@@ -176,8 +183,10 @@ namespace EMotion.Avatar
             float rightShrugDeg = 0f;
             if (hipsVisible)
             {
-                leftShrugDeg = Mathf.Clamp((rawLeftShrug - _baseLeftShrug) * shrugMultiplier, -maxShrugDegrees, maxShrugDegrees);
-                rightShrugDeg = Mathf.Clamp((rawRightShrug - _baseRightShrug) * shrugMultiplier, -maxShrugDegrees, maxShrugDegrees);
+                leftShrugDeg = ApplyDeadzone((rawLeftShrug - _baseLeftShrug) * shrugMultiplier, shrugDeadzoneDegrees);
+                rightShrugDeg = ApplyDeadzone((rawRightShrug - _baseRightShrug) * shrugMultiplier, shrugDeadzoneDegrees);
+                leftShrugDeg = Mathf.Clamp(leftShrugDeg, -maxShrugDegrees, maxShrugDegrees);
+                rightShrugDeg = Mathf.Clamp(rightShrugDeg, -maxShrugDegrees, maxShrugDegrees);
             }
 
             // 左右の肩は逆符号で上げる。符号・軸はリグ依存のため mirror / multiplier で実機調整する。
@@ -202,8 +211,27 @@ namespace EMotion.Avatar
             Quaternion target = init * delta;
             float maxStep = maxDegreesPerSecond * Time.deltaTime;
             smoothed = Quaternion.RotateTowards(smoothed, target, maxStep);
-            float t = 1f - Mathf.Exp(-smoothingHz * Time.deltaTime);
+            // smoothingHz=0 はローパス無効(素のマッピング)。t=0 だと更新が止まるため t=1 でバイパスする。
+            float t = smoothingHz > 0f ? 1f - Mathf.Exp(-smoothingHz * Time.deltaTime) : 1f;
             bone.localRotation = Quaternion.Slerp(bone.localRotation, smoothed, t);
+        }
+
+        /// <summary>
+        /// 中立付近の微小な揺れ(ノイズ)を切り捨てるデッドゾーン。
+        /// |value| が threshold 未満なら 0、超える分のみを残す(減算式)ため境界で段差が出ない。
+        /// threshold=0 で無効(素通し)。
+        /// </summary>
+        private static float ApplyDeadzone(float value, float threshold)
+        {
+            if (threshold <= 0f)
+            {
+                return value;
+            }
+            if (Mathf.Abs(value) <= threshold)
+            {
+                return 0f;
+            }
+            return value - Mathf.Sign(value) * threshold;
         }
 
         /// <summary>

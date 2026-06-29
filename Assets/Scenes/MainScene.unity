@@ -142,7 +142,7 @@ MonoBehaviour:
   maxAngleDegrees: 60
   maxDegreesPerSecond: 540
   smoothingHz: 12
-  mirror: 1
+  mirror: 0
   recalibrateNow: 0
 --- !u!114 &256902500
 MonoBehaviour:
@@ -195,12 +195,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cb47b9c6668a364180a71cc7eb7c453, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EMotion.Avatar.UpperBodyController
-  rollMultiplier: 1
+  rollMultiplier: 1.5
   spineRollShare: 0.5
   chestRollShare: 0.5
   maxRollDegrees: 40
+  rollDeadzoneDegrees: 2
   shrugMultiplier: 300
   maxShrugDegrees: 25
+  shrugDeadzoneDegrees: 3
   hipVisibilityThreshold: 0.5
   maxDegreesPerSecond: 360
   smoothingHz: 10
