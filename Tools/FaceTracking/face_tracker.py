@@ -41,7 +41,11 @@ UDP_PORT = 5005             # 頭部回転: Unity 側 FaceTrackingManager.port �
 UDP_PORT_EXPRESSION = 5006  # 表情: Unity 側 ExpressionTrackingManager.port と一致させる
 UDP_PORT_POSE = 5007        # 上半身: Unity 側 PoseTrackingManager.port と一致させる
 CAMERA_INDEX = 0         # 既定カメラ
-SHOW_PREVIEW = True      # 動作確認用のプレビュー表示
+SHOW_PREVIEW = False     # 動作確認用のプレビュー表示。負荷削減のため既定OFF(必要時Trueに)
+# Pose は顔より処理が重く、毎フレーム実行すると顔+Pose同時で30fps前後に張り付く(ADR-013)。
+# N フレームに1回だけ Pose を実行し、未実行フレームは Unity 側が直前値を保持する。
+# 上半身は顔より動きが遅いため間引きの体感劣化は小さい。1で間引き無効。
+POSE_DECIMATION = 2
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "face_landmarker.task")
 POSE_MODEL_PATH = os.path.join(os.path.dirname(__file__), "pose_landmarker_lite.task")
 
@@ -178,11 +182,13 @@ def main():
         f"トラッキング開始 -> 頭部 {UDP_IP}:{UDP_PORT} / 表情 :{UDP_PORT_EXPRESSION} / 上半身 :{UDP_PORT_POSE} "
         f"(q または Ctrl+C で終了)"
     )
+    frame_index = 0
     try:
         while True:
             ok, frame = cap.read()
             if not ok:
                 continue
+            frame_index += 1
 
             rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
@@ -212,13 +218,15 @@ def main():
                 )
 
             # Task11: 上半身 -> 5007。顔とは独立に検出・送信する。
-            pose_result = pose_landmarker.detect_for_video(mp_image, timestamp_ms)
-            pose_lms = pose_result.pose_landmarks
-            if pose_lms:
-                pose = pose_landmarks_to_dict(pose_lms[0])
-                sock.sendto(json.dumps(pose).encode("utf-8"), (UDP_IP, UDP_PORT_POSE))
-                ls, rs = pose["leftShoulder"], pose["rightShoulder"]
-                print(f"  shoulder L(y={ls['y']:.2f}) R(y={rs['y']:.2f}) tilt={ls['y'] - rs['y']:+.2f}")
+            # Task15: 負荷削減のため POSE_DECIMATION フレームに1回だけ実行する(ADR-013)。
+            if frame_index % POSE_DECIMATION == 0:
+                pose_result = pose_landmarker.detect_for_video(mp_image, timestamp_ms)
+                pose_lms = pose_result.pose_landmarks
+                if pose_lms:
+                    pose = pose_landmarks_to_dict(pose_lms[0])
+                    sock.sendto(json.dumps(pose).encode("utf-8"), (UDP_IP, UDP_PORT_POSE))
+                    ls, rs = pose["leftShoulder"], pose["rightShoulder"]
+                    print(f"  shoulder L(y={ls['y']:.2f}) R(y={rs['y']:.2f}) tilt={ls['y'] - rs['y']:+.2f}")
 
             if SHOW_PREVIEW:
                 cv2.imshow("EMotion FaceTracking", frame)

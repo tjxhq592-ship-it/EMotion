@@ -32,11 +32,19 @@ curl.exe -L -o pose_landmarker_lite.task "https://storage.googleapis.com/mediapi
 python face_tracker.py
 ```
 
-- 終了: プレビューウィンドウで `q` キー、またはコンソールで `Ctrl+C`
+- 終了: コンソールで `Ctrl+C`（`SHOW_PREVIEW=True` のときはプレビューウィンドウで `q` キーも可）
 - ポート番号は `face_tracker.py` と Unity 側を一致させること。
   - 頭部回転: `UDP_PORT`（既定 5005） ↔ `FaceTrackingManager.port`
   - 表情: `UDP_PORT_EXPRESSION`（既定 5006） ↔ `ExpressionTrackingManager.port`
   - 上半身: `UDP_PORT_POSE`（既定 5007） ↔ `PoseTrackingManager.port`
+
+### パフォーマンス設定（Task15 / ADR-013）
+
+顔(FaceLandmarker)と上半身(Pose)の2モデル同時実行はFPSが低下しやすい。既定値で 30fps を確保している。
+
+- `SHOW_PREVIEW`（既定 `False`）: 動作確認用のプレビュー窓。負荷削減のため既定OFF。映像を見たいときのみ `True`。
+- `POSE_DECIMATION`（既定 `2`）: Pose を N フレームに1回だけ実行する間引き。未実行フレームは Unity 側が直前値を保持する。上半身は動きが遅く平滑化も効くため体感劣化は小さい。`1` で間引き無効。
+- 実測（Webカメラ30fps機）: 顔/表情 ≈30fps、上半身 ≈15fps（間引き2:1）。
 
 ## 送信データ
 
